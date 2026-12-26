@@ -29,10 +29,10 @@ module.exports = async function handler(req, res) {
       body, signal: AbortSignal.timeout(60000)
     });
     const raw = await upstream.text();
-    if (!upstream.ok) return res.status(upstream.status).type('text/plain').send(raw);
+    if (!upstream.ok) return res.status(upstream.status).send(raw);
     let data;
-    try { data = JSON.parse(raw); } catch { return res.status(502).type('text/plain').send(raw); }
-    if (typeof data.transcript !== 'string') return res.status(502).type('text/plain').send(raw);
+    try { data = JSON.parse(raw); } catch { return res.status(502).send(raw); }
+    if (typeof data.transcript !== 'string') return res.status(502).send(raw);
     return res.status(200).json(data);
   } catch (err) { return res.status(500).send(err.message); }
 };

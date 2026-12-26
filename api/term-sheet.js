@@ -16,14 +16,14 @@ module.exports = async function handler(req, res) {
       signal:AbortSignal.timeout(60000)
     });
     const raw = await upstream.text();
-    if (!upstream.ok) return res.status(upstream.status).type('text/plain').send(raw);
+    if (!upstream.ok) return res.status(upstream.status).send(raw);
     let data;
-    try { data = JSON.parse(raw); } catch { return res.status(502).type('text/plain').send(raw); }
+    try { data = JSON.parse(raw); } catch { return res.status(502).send(raw); }
     const content = data.choices?.[0]?.message?.content;
-    if (typeof content !== 'string') return res.status(502).type('text/plain').send(raw);
+    if (typeof content !== 'string') return res.status(502).send(raw);
     let parsed;
-    try { parsed = JSON.parse(content); } catch { return res.status(502).type('text/plain').send(content); }
-    if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) return res.status(502).type('text/plain').send(content);
+    try { parsed = JSON.parse(content); } catch { return res.status(502).send(content); }
+    if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) return res.status(502).send(content);
     const result = {};
     for (const field of FIELDS) {
       const value = Object.prototype.hasOwnProperty.call(parsed,field) ? parsed[field] : null;
@@ -31,7 +31,7 @@ module.exports = async function handler(req, res) {
       else if (typeof value === 'string') result[field] = value.trim() || null;
       else if (typeof value === 'number' && Number.isFinite(value)) result[field] = value;
       else if (typeof value === 'boolean' && field === 'proof_required') result[field] = value;
-      else return res.status(502).type('text/plain').send(content);
+      else return res.status(502).send(content);
     }
     return res.status(200).json(result);
   } catch(err) { return res.status(500).send(err.message); }

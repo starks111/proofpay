@@ -1,5 +1,17 @@
 // Vercel Node.js function. No external multipart parser or build step.
 // Forward the original multipart upload to Sarvam without exposing the key.
+function normalizeAudioType(body) {
+  const fixes = [['audio/webm;codecs=opus','audio/webm'],['audio/ogg;codecs=opus','audio/ogg']];
+  let out = body;
+  for (const [from,to] of fixes) {
+    const needle = Buffer.from(from); const repl = Buffer.from(to);
+    let idx;
+    while ((idx = out.indexOf(needle)) !== -1) {
+      out = Buffer.concat([out.subarray(0,idx), repl, out.subarray(idx+needle.length)]);
+    }
+  }
+  return out;
+}
 module.exports = async function handler(req, res) {
   res.setHeader('Cache-Control', 'no-store');
   if (req.method !== 'POST') { res.setHeader('Allow', 'POST'); return res.status(405).send('Method not allowed.'); }
@@ -24,6 +36,7 @@ module.exports = async function handler(req, res) {
     }
     if (!body.length) return res.status(400).send('Audio upload is empty.');
     if (body.length > 4 * 1024 * 1024) return res.status(413).send('Audio upload exceeds the allowed size.');
+    body = normalizeAudioType(body);
     const upstream = await fetch('https://api.sarvam.ai/speech-to-text', {
       method: 'POST', headers: { 'api-subscription-key': key, 'Content-Type': type },
       body, signal: AbortSignal.timeout(60000)

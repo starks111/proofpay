@@ -13,7 +13,7 @@ module.exports = async function handler(req,res) {
     if(typeof speaker!=='string'||!speaker.trim())return res.status(400).send('An explicit speaker is required.');
     const upstream=await fetch('https://api.sarvam.ai/text-to-speech',{
       method:'POST',headers:{'api-subscription-key':key,'Content-Type':'application/json'},
-      body:JSON.stringify({text:text.trim(),target_language_code,model:'bulbul:v3',speaker:speaker.trim(),pace:1.0}),
+      body:JSON.stringify({text:text.trim(),language_code:target_language_code,model:'bulbul:v3',speaker:speaker.trim(),pace:1.0}),
       signal:AbortSignal.timeout(60000)
     });
     const raw=await upstream.text();

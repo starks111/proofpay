@@ -1,0 +1,14 @@
+# Secret credentials
+.env
+.env.local
+.env.*
+!.env.example
+# Vercel local state
+.vercel/
+# Local dependencies, logs and editor files
+node_modules/
+*.log
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

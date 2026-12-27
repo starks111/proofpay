@@ -43,7 +43,9 @@ async function extract(key, transcript, model, useSchema) {
   let data;
   try { data = JSON.parse(raw); } catch { return null; }
   const message = data.choices?.[0]?.message || {};
-  return parseContent(message.content) || parseContent(message.reasoning_content);
+  const parsed = parseContent(message.content) || parseContent(message.reasoning_content);
+  if (parsed) parsed._raw = typeof message.content === 'string' ? message.content.slice(0,500) : JSON.stringify(message).slice(0,500);
+  return parsed;
 }
 module.exports = async function handler(req, res) {
   res.setHeader('Cache-Control', 'no-store');
@@ -61,6 +63,8 @@ module.exports = async function handler(req, res) {
       if (retry && (!result || filledCount(retry) > filledCount(result))) result = retry;
     }
     if (!result) return res.status(502).send('Sarvam returned no readable term sheet. Try again.');
+    if (filledCount(result) === 0) return res.status(502).send('Extraction returned empty fields. Model said: ' + (result._raw || 'nothing'));
+    delete result._raw;
     return res.status(200).json(result);
   } catch(err) { return res.status(err.status || 500).send(err.message); }
 };
